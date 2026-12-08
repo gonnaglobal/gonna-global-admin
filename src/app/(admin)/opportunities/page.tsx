@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 
 type Opportunity = {
   id: string;
@@ -58,6 +59,7 @@ function expired(deadline?: string) {
 }
 
 export default function Home() {
+  const router = useRouter();
   const [unlocked, setUnlocked] = useState(false);
   const [email, setEmail] = useState("");
   const [passcode, setPasscode] = useState("");
@@ -474,7 +476,7 @@ export default function Home() {
             displayed.length === 0 ? <p className="py-10 text-center text-sm text-[#687995]">No opportunities in this view yet.</p> :
             <div className="space-y-4">
               {displayed.map((item) => (
-                <article key={item.id} className="rounded-xl border border-[#E5EAF2] p-5">
+                <article key={item.id} onClick={() => router.push(`/opportunities/${encodeURIComponent(item.id)}`)} onKeyDown={(e) => { if (e.key === "Enter") router.push(`/opportunities/${encodeURIComponent(item.id)}`); }} role="link" tabIndex={0} className="cursor-pointer rounded-xl border border-[#E5EAF2] p-5 transition hover:border-blue-300 hover:shadow-sm">
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
                     <div className="min-w-0">
                       <h3 className="break-words text-lg font-bold">{item.title || "Untitled opportunity"}</h3>
@@ -486,8 +488,8 @@ export default function Home() {
                     <span className="w-fit rounded-full bg-gray-100 px-3 py-1 text-xs">{expired(item.deadline) ? "Archived" : "Active"}</span>
                   </div>
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <button onClick={() => startEdit(item)} className="rounded-lg border px-3 py-2 text-sm">Edit</button>
-                    <button onClick={() => void deleteOpportunity(item.id)} className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600">Delete</button>
+                    <button onClick={(e) => { e.stopPropagation(); startEdit(item); }} className="rounded-lg border px-3 py-2 text-sm">Edit</button>
+                    <button onClick={(e) => { e.stopPropagation(); void deleteOpportunity(item.id); }} className="rounded-lg border border-red-200 px-3 py-2 text-sm text-red-600">Delete</button>
                   </div>
                 </article>
               ))}

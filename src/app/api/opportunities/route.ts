@@ -48,6 +48,8 @@ export async function POST(request: Request) {
       mode: String(body.mode),
       funding: String(body.funding ?? ""),
       careerDomain: String(body.careerDomain ?? ""),
+      locationRegion: String(body.locationRegion ?? "Anywhere"),
+      experienceLevel: String(body.experienceLevel ?? "All Levels"),
       deadlineType: String(body.deadlineType ?? "Open"),
       benefits: String(body.benefits ?? ""),
       applicationLink: String(body.applicationLink ?? ""),
@@ -76,7 +78,7 @@ export async function PATCH(request: Request) {
     const allowed = [
       "title", "organization", "description", "posterUrl", "location",
       "eligibility", "responsibilities", "type", "deadline", "mode",
-      "funding", "careerDomain", "deadlineType", "benefits",
+      "funding", "careerDomain", "locationRegion", "experienceLevel", "deadlineType", "benefits",
       "applicationLink", "status",
     ];
     const updates: Record<string, unknown> = {};
