@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   ShieldCheck,
   UserRound,
@@ -52,6 +53,8 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 export default function SettingsModule() {
+  const router = useRouter();
+  const [loggingOut, setLoggingOut] = useState(false);
   const [admin, setAdmin] = useState<AdminInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -81,6 +84,26 @@ export default function SettingsModule() {
   useEffect(() => {
     void loadAdmin();
   }, []);
+
+  async function logoutAdmin() {
+    if (!window.confirm("Are you sure you want to log out of Super Admin?")) return;
+
+    setLoggingOut(true);
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
+
+      if (!response.ok) throw new Error("Unable to log out. Please try again.");
+
+      router.replace("/");
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Logout failed.");
+      setLoggingOut(false);
+    }
+  }
 
   return (
     <div className="space-y-7">
@@ -194,6 +217,26 @@ export default function SettingsModule() {
           <InfoRow label="Subscription monitoring" value="Read-only" />
           <InfoRow label="Trial policy management" value="Read-only" />
           <InfoRow label="Payment processing" value="Not yet implemented" />
+        </SettingCard>
+
+        <SettingCard
+          icon={<LockKeyhole size={19} />}
+          title="Sign out"
+          description="End your current Super Admin session on this device."
+        >
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-slate-500">
+              You will need to sign in again to access the dashboard.
+            </p>
+            <button
+              type="button"
+              onClick={() => void logoutAdmin()}
+              disabled={loggingOut}
+              className="inline-flex items-center justify-center rounded-xl bg-red-600 px-5 py-3 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {loggingOut ? "Signing out..." : "Logout"}
+            </button>
+          </div>
         </SettingCard>
       </div>
     </div>

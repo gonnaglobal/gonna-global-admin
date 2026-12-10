@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb, FieldValue } from "@/lib/firebase-admin";
-import { verifyAdmin } from "@/lib/admin-auth";
+import { verifyAdminOrEmployee } from "@/lib/employee-auth";
 
 
 function fail(error: unknown) {
@@ -11,7 +11,7 @@ function fail(error: unknown) {
 
 export async function GET(request: Request) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "opportunities");
     const snapshot = await adminDb.collection("opportunities").get();
     const opportunities = snapshot.docs.map((doc) => ({
       id: doc.id,
@@ -27,7 +27,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "opportunities");
     const body = await request.json();
     for (const field of ["title", "organization", "description", "type", "mode"]) {
       if (!String(body[field] ?? "").trim()) {
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "opportunities");
     const body = await request.json();
     if (!body.id) return NextResponse.json({ error: "Missing opportunity ID" }, { status: 400 });
 
@@ -98,7 +98,7 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "opportunities");
     const id = new URL(request.url).searchParams.get("id");
     if (!id) return NextResponse.json({ error: "Missing opportunity ID" }, { status: 400 });
     await adminDb.collection("opportunities").doc(id).delete();

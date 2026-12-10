@@ -1,7 +1,9 @@
+import { connection } from "next/server";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { adminDb } from "@/lib/firebase-admin";
-import { verifyAdmin } from "@/lib/admin-auth";
+import { verifyAdminOrEmployee, verifyEmployee } from "@/lib/employee-auth";
 import { cookies } from "next/headers";
 import InstitutionDetail from "@/components/institution-detail";
 import MentorDetail from "@/components/mentor-detail";
@@ -15,7 +17,7 @@ async function getStudent(id: string) {
     headers: { cookie: cookieHeader },
   });
 
-  await verifyAdmin(request);
+  await verifyAdminOrEmployee(request, "students");
 
   const doc = await adminDb.collection("users").doc(id).get();
   if (!doc.exists) return null;
@@ -190,11 +192,44 @@ function Tags({ items }: { items: unknown[] }) {
 }
 
 export default async function StudentDetailPage({
+
   params,
 }: {
   params: Promise<{ module: string; id: string }>;
 }) {
+  await connection();
   const { module, id } = await params;
+
+  const permissionByModule = {
+    students: "students",
+    institutions: "institutions",
+    mentors: "mentors",
+    opportunities: "opportunities",
+  } as const;
+
+  if (!(module in permissionByModule)) notFound();
+
+  const requiredPermission =
+    permissionByModule[module as keyof typeof permissionByModule];
+
+  const cookieStore = await cookies();
+  const request = new Request("http://localhost/", {
+    headers: { cookie: cookieStore.toString() },
+  });
+
+  try {
+    await verifyAdminOrEmployee(request, requiredPermission);
+  } catch {
+    const employee = await verifyEmployee(request).catch(() => null);
+    if (!employee) redirect("/");
+
+    const firstAllowed = employee.permissions.find((permission) =>
+      ["overview", "students", "institutions", "opportunities", "mentors", "events", "subscriptions", "analytics", "announcements"].includes(permission)
+    );
+
+    redirect(firstAllowed ? `/${firstAllowed}` : "/");
+  }
+
   if (module === "institutions") {
     return <InstitutionDetail id={id} />;
   }

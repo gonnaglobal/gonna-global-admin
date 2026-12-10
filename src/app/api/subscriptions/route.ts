@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
-import { verifyAdmin } from "@/lib/admin-auth";
+import { verifyAdminOrEmployee } from "@/lib/employee-auth";
 
 function toIso(value: unknown): string | null {
   if (!value) return null;
@@ -14,7 +14,7 @@ function toIso(value: unknown): string | null {
 
 export async function GET(request: Request) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "subscriptions");
   } catch {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

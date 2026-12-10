@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
-import { verifyAdmin } from "@/lib/admin-auth";
+import { verifyAdminOrEmployee } from "@/lib/employee-auth";
 import { Timestamp } from "firebase-admin/firestore";
 
 function toISO(value: unknown): string | null {
@@ -14,7 +14,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "opportunities");
     const { id } = await params;
 
     const opportunityDoc = await adminDb.collection("opportunities").doc(id).get();

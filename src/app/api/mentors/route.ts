@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
-import { verifyAdmin } from "@/lib/admin-auth";
+import { verifyAdminOrEmployee } from "@/lib/employee-auth";
 import { Timestamp } from "firebase-admin/firestore";
 
 function toISO(value: unknown): string | null {
@@ -9,7 +9,7 @@ function toISO(value: unknown): string | null {
 
 export async function GET(request: Request) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "mentors");
 
     const snapshot = await adminDb.collection("users").get();
     const now = Date.now();

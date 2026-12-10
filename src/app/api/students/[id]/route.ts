@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
-import { verifyAdmin } from "@/lib/admin-auth";
+import { verifyAdminOrEmployee } from "@/lib/employee-auth";
 
 function toDate(value: any) {
   if (!value) return null;
@@ -14,7 +14,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "students");
     const { id } = await params;
 
     if (!id || id.includes("/")) {

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb, FieldValue } from "@/lib/firebase-admin";
-import { verifyAdmin } from "@/lib/admin-auth";
+import { verifyAdminOrEmployee } from "@/lib/employee-auth";
 
 function fail(error: unknown) {
   const message = error instanceof Error ? error.message : "Request failed";
@@ -39,7 +39,7 @@ const eventFields = [
 
 export async function GET(request: Request) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "events");
 
     const snapshot = await adminDb.collection("opportunities").get();
 
@@ -71,7 +71,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "events");
 
     const body = await request.json();
 
@@ -113,7 +113,7 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "events");
 
     const body = await request.json();
     const id = String(body.id ?? "").trim();
@@ -171,7 +171,7 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "events");
 
     const id = new URL(request.url).searchParams.get("id");
 

@@ -48,3 +48,13 @@ export async function POST(request: Request) {
     );
   }
 }
+
+
+export async function DELETE() {
+  const response = NextResponse.json({ success: true });
+  response.cookies.set(COOKIE_NAME, "", {
+    ...getAdminCookieOptions(),
+    maxAge: 0,
+  });
+  return response;
+}

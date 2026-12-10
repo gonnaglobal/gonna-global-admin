@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/firebase-admin";
-import { verifyAdmin } from "@/lib/admin-auth";
+import { verifyAdminOrEmployee } from "@/lib/employee-auth";
 
 export async function GET(request: Request) {
   try {
-    await verifyAdmin(request);
+    await verifyAdminOrEmployee(request, "analytics");
 
     const [usersSnapshot, opportunitiesSnapshot, applicationsSnapshot] =
       await Promise.all([

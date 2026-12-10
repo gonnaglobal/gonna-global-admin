@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminDb, FieldValue } from "@/lib/firebase-admin";
-import { verifyAdmin } from "@/lib/admin-auth";
+import { verifyAdminOrEmployee } from "@/lib/employee-auth";
 
 
 const COLLECTION = "announcements";
@@ -9,10 +9,9 @@ const STATUSES = ["draft", "published"];
 
 async function authorize(request: Request) {
   try {
-    await verifyAdmin(request);
-    return true;
+    return await verifyAdminOrEmployee(request, "announcements");
   } catch {
-    return false;
+    return null;
   }
 }
 
@@ -69,7 +68,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!(await authorize(request))) {
+  const actor = await authorize(request);
+  if (!actor) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -127,7 +127,7 @@ export async function POST(request: Request) {
       publishedAt: status === "published" ? FieldValue.serverTimestamp() : null,
       createdAt: FieldValue.serverTimestamp(),
       updatedAt: FieldValue.serverTimestamp(),
-      createdBy: (await verifyAdmin(request)).email,
+      createdBy: "username" in actor ? actor.username : actor.email,
     });
 
     return NextResponse.json(

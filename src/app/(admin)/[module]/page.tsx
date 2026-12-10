@@ -1,4 +1,9 @@
+import { connection } from "next/server";
 import Link from "next/link";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { verifyAdmin } from "@/lib/admin-auth";
+import { verifyAdminOrEmployee, verifyEmployee } from "@/lib/employee-auth";
 import SpectatorLauncher from "@/components/spectator-launcher";
 import StudentsModule from "@/components/students-module";
 import InstitutionsModule from "@/components/institutions-module";
@@ -8,6 +13,7 @@ import AnalyticsModule from "@/components/analytics-module";
 import AnnouncementsModule from "@/components/announcements-module";
 import SubscriptionsModule from "@/components/subscriptions-module";
 import SettingsModule from "@/components/settings-module";
+import EmployeeLoginDetailsModule from "@/components/employee-login-details-module";
 
 export const instant = false;
 
@@ -47,11 +53,63 @@ const modules: Record<string, { title: string; description: string }> = {
 };
 
 export default async function ModulePage({
+
   params,
 }: {
   params: Promise<{ module: string }>;
 }) {
+  await connection();
+
   const { module } = await params;
+
+  const incomingHeaders = await headers();
+  const request = new Request("http://localhost/", {
+    headers: {
+      cookie: incomingHeaders.get("cookie") || "",
+    },
+  });
+
+  const employeePermissionByModule = {
+    students: "students",
+    institutions: "institutions",
+    mentors: "mentors",
+    events: "events",
+    subscriptions: "subscriptions",
+    analytics: "analytics",
+    announcements: "announcements",
+  } as const;
+
+  const requiredPermission =
+    employeePermissionByModule[
+      module as keyof typeof employeePermissionByModule
+    ];
+
+  if (requiredPermission) {
+    try {
+      await verifyAdminOrEmployee(request, requiredPermission);
+    } catch {
+      const employee = await verifyEmployee(request).catch(() => null);
+      if (!employee) redirect("/");
+
+      const firstAllowed = (
+        Object.values(employeePermissionByModule) as Array<
+          (typeof employee.permissions)[number]
+        >
+      ).find((permission) => employee.permissions.includes(permission));
+
+      if (firstAllowed) redirect(`/${firstAllowed}`);
+      redirect("/");
+    }
+  } else if (
+    ["settings", "employee-login-details", "spectator-mode"].includes(module)
+  ) {
+    try {
+      await verifyAdmin(request);
+    } catch {
+      redirect("/");
+    }
+  }
+
 
   if (module === "spectator-mode") {
     return (
@@ -98,6 +156,10 @@ export default async function ModulePage({
 
   if (module === "subscriptions") {
     return <SubscriptionsModule />;
+  }
+
+  if (module === "employee-login-details") {
+    return <EmployeeLoginDetailsModule />;
   }
 
   if (module === "settings") {
