@@ -15,7 +15,6 @@ const navigation = [
   { label: "Analytics & Reports", href: "/analytics", icon: "▥", permission: "analytics" },
   { label: "Announcements", href: "/announcements", icon: "◉", permission: "announcements" },
   { label: "Employee Login Details", href: "/employee-login-details", icon: "▤", permission: "admin" },
-  { label: "Spectator Mode", href: "/spectator-mode", icon: "◉", permission: "admin" },
   { label: "Settings", href: "/settings", icon: "⚙", permission: "admin" },
 ];
 

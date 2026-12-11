@@ -4,7 +4,6 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { verifyAdmin } from "@/lib/admin-auth";
 import { verifyAdminOrEmployee, verifyEmployee } from "@/lib/employee-auth";
-import SpectatorLauncher from "@/components/spectator-launcher";
 import StudentsModule from "@/components/students-module";
 import InstitutionsModule from "@/components/institutions-module";
 import MentorsModule from "@/components/mentors-module";
@@ -101,33 +100,13 @@ export default async function ModulePage({
       redirect("/");
     }
   } else if (
-    ["settings", "employee-login-details", "spectator-mode"].includes(module)
+    ["settings", "employee-login-details"].includes(module)
   ) {
     try {
       await verifyAdmin(request);
     } catch {
       redirect("/");
     }
-  }
-
-
-  if (module === "spectator-mode") {
-    return (
-      <section className="space-y-6">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">
-            Platform management
-          </p>
-          <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
-            Spectator Mode
-          </h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Preview the platform from different user perspectives.
-          </p>
-        </div>
-        <SpectatorLauncher />
-      </section>
-    );
   }
 
   if (module === "students") {
