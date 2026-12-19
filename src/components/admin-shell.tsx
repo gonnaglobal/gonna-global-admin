@@ -14,6 +14,7 @@ const navigation = [
   { label: "Subscriptions & Payments", href: "/subscriptions", icon: "₹", permission: "subscriptions" },
   { label: "Analytics & Reports", href: "/analytics", icon: "▥", permission: "analytics" },
   { label: "Announcements", href: "/announcements", icon: "◉", permission: "announcements" },
+  { label: "Blogs", href: "/blogs", icon: "✎", permission: "blogs" },
   { label: "Employee Login Details", href: "/employee-login-details", icon: "▤", permission: "admin" },
   { label: "Settings", href: "/settings", icon: "⚙", permission: "admin" },
 ];

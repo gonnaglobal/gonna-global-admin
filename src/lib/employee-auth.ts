@@ -20,6 +20,7 @@ export const EMPLOYEE_PERMISSIONS = [
   "subscriptions",
   "analytics",
   "announcements",
+  "blogs",
 ] as const;
 
 export type EmployeePermission =

@@ -4,15 +4,30 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { verifyAdmin } from "@/lib/admin-auth";
 import { verifyAdminOrEmployee, verifyEmployee } from "@/lib/employee-auth";
-import StudentsModule from "@/components/students-module";
-import InstitutionsModule from "@/components/institutions-module";
-import MentorsModule from "@/components/mentors-module";
-import EventsModule from "@/components/events-module";
-import AnalyticsModule from "@/components/analytics-module";
-import AnnouncementsModule from "@/components/announcements-module";
-import SubscriptionsModule from "@/components/subscriptions-module";
-import SettingsModule from "@/components/settings-module";
-import EmployeeLoginDetailsModule from "@/components/employee-login-details-module";
+
+import dynamic from "next/dynamic";
+
+const StudentsModule = dynamic(() => import("@/components/students-module"));
+const InstitutionsModule = dynamic(() => import("@/components/institutions-module"));
+const MentorsModule = dynamic(() => import("@/components/mentors-module"));
+const EventsModule = dynamic(() => import("@/components/events-module"));
+const AnalyticsModule = dynamic(() => import("@/components/analytics-module"));
+const AnnouncementsModule = dynamic(() => import("@/components/announcements-module"));
+const BlogsModule = dynamic(() => import("@/components/blogs-module"));
+const SubscriptionsModule = dynamic(() => import("@/components/subscriptions-module"));
+const SettingsModule = dynamic(() => import("@/components/settings-module"));
+const EmployeeLoginDetailsModule = dynamic(() => import("@/components/employee-login-details-module"));
+
+
+
+
+
+
+
+
+
+
+
 
 export const instant = false;
 
@@ -40,6 +55,10 @@ const modules: Record<string, { title: string; description: string }> = {
   announcements: {
     title: "Announcements",
     description: "Platform-wide announcement management.",
+  },
+  blogs: {
+    title: "Blogs Management",
+    description: "Create, edit, publish and manage Gonn’a Global articles.",
   },
   "employee-login-details": {
     title: "Employee Login Details",
@@ -76,6 +95,7 @@ export default async function ModulePage({
     subscriptions: "subscriptions",
     analytics: "analytics",
     announcements: "announcements",
+    blogs: "blogs",
   } as const;
 
   const requiredPermission =
@@ -131,6 +151,10 @@ export default async function ModulePage({
 
   if (module === "announcements") {
     return <AnnouncementsModule />;
+  }
+
+  if (module === "blogs") {
+    return <BlogsModule />;
   }
 
   if (module === "subscriptions") {

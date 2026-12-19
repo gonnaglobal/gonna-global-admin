@@ -23,6 +23,7 @@ const permissionOptions = [
   { id: "subscriptions", label: "Subscriptions & Payments" },
   { id: "analytics", label: "Analytics & Reports" },
   { id: "announcements", label: "Announcements" },
+  { id: "blogs", label: "Blogs Management" },
 ];
 
 type Employee = {
