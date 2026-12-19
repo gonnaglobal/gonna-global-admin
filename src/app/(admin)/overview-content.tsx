@@ -16,6 +16,11 @@ type Analytics = {
     expiredAccess: number;
   };
   paymentHistoryAvailable: boolean;
+  revenue: {
+    INR: { amount: number; transactions: number };
+    USD: { amount: number; transactions: number };
+  };
+  capturedTransactions: number;
 };
 
 const modules = [
@@ -118,14 +123,21 @@ export default function OverviewPage() {
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <Metric label="Institution trials" value={loading ? "—" : institutionTrials} note="Currently active" />
           <Metric label="Mentor trials" value={loading ? "—" : mentorTrials} note="Currently active" />
-          <Metric label="Active subscriptions" value={loading ? "—" : activeSubscriptions} note="Institutions" />
+          <Metric label="Active subscriptions" value={loading ? "—" : activeSubscriptions} note="Students, mentors and institutions" />
           <Metric label="Expired access" value={loading ? "—" : expiredAccess} note="Institutions and mentors" />
         </div>
-        <p className="mt-3 text-xs text-slate-400">
-          {analytics?.paymentHistoryAvailable === false
-            ? "Payment transaction history is not connected yet. No revenue figures are displayed."
-            : ""}
-        </p>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <Metric
+            label="Revenue (INR)"
+            value={loading ? "—" : `₹${(analytics?.revenue.INR.amount ?? 0).toLocaleString("en-IN")}`}
+            note={`${analytics?.revenue.INR.transactions ?? 0} captured transactions`}
+          />
+          <Metric
+            label="Revenue (USD)"
+            value={loading ? "—" : `$${(analytics?.revenue.USD.amount ?? 0).toLocaleString("en-US")}`}
+            note={`${analytics?.revenue.USD.transactions ?? 0} captured transactions`}
+          />
+        </div>
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
