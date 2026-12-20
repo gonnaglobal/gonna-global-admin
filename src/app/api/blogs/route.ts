@@ -139,12 +139,14 @@ export async function PATCH(request: Request) {
         );
       }
 
+      const shouldSelect = selected.data()?.editorChoice !== true;
+
       await adminDb.runTransaction(async (transaction) => {
         const allBlogs = await transaction.get(adminDb.collection("blogs"));
 
         allBlogs.docs.forEach((doc) => {
           transaction.update(doc.ref, {
-            editorChoice: doc.id === id,
+            editorChoice: shouldSelect && doc.id === id,
             updatedAt: FieldValue.serverTimestamp(),
           });
         });
