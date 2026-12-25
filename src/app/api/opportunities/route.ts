@@ -12,12 +12,41 @@ function fail(error: unknown) {
 export async function GET(request: Request) {
   try {
     await verifyAdminOrEmployee(request, "opportunities");
-    const snapshot = await adminDb.collection("opportunities").get();
-    const opportunities = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-      createdAt: doc.data().createdAt?.toDate?.()?.toISOString?.() ?? null,
-    }));
+    const [snapshot, eventsSnapshot] = await Promise.all([
+      adminDb.collection("opportunities").get(),
+      adminDb.collection("events").get(),
+    ]);
+
+    const normalize = (value: unknown) =>
+      String(value ?? "").trim().toLowerCase().replace(/\\s+/g, " ");
+
+    const dedicatedEventIds = new Set(eventsSnapshot.docs.map((doc) => doc.id));
+    const dedicatedEventKeys = new Set(
+      eventsSnapshot.docs.map((doc) => {
+        const data = doc.data();
+        return `${normalize(data.title)}::${normalize(data.organization)}`;
+      })
+    );
+
+    const opportunities = snapshot.docs
+      .filter((doc) => {
+        const data = doc.data();
+        const key = `${normalize(data.title)}::${normalize(data.organization)}`;
+        const isDedicatedEvent =
+          normalize(data.type) === "event" &&
+          normalize(data.category) === "events";
+
+        return (
+          !isDedicatedEvent &&
+          !dedicatedEventIds.has(doc.id) &&
+          !dedicatedEventKeys.has(key)
+        );
+      })
+      .map((doc) => ({
+        id: doc.id,
+        ...doc.data(),
+        createdAt: doc.data().createdAt?.toDate?.()?.toISOString?.() ?? null,
+      }));
     opportunities.sort((a, b) => String(b.createdAt ?? "").localeCompare(String(a.createdAt ?? "")));
     return NextResponse.json({ opportunities });
   } catch (error) {

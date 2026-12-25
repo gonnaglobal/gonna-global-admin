@@ -41,14 +41,14 @@ export async function GET(request: Request) {
   try {
     await verifyAdminOrEmployee(request, "events");
 
-    const snapshot = await adminDb.collection("opportunities").get();
+    const snapshot = await adminDb.collection("events").get();
 
     const events = snapshot.docs
       .map((doc) => {
         const data = doc.data();
         const type = String(data.type || data.category || "").toLowerCase();
 
-        if (type !== "event") return null;
+        if (type !== "event" && type !== "events") return null;
 
         return {
           id: doc.id,
@@ -103,7 +103,7 @@ export async function POST(request: Request) {
     data.createdAt = FieldValue.serverTimestamp();
     data.updatedAt = FieldValue.serverTimestamp();
 
-    const ref = await adminDb.collection("opportunities").add(data);
+    const ref = await adminDb.collection("events").add(data);
 
     return NextResponse.json({ success: true, id: ref.id });
   } catch (error) {
@@ -125,7 +125,7 @@ export async function PATCH(request: Request) {
       );
     }
 
-    const ref = adminDb.collection("opportunities").doc(id);
+    const ref = adminDb.collection("events").doc(id);
     const snapshot = await ref.get();
 
     if (!snapshot.exists) {
@@ -137,7 +137,7 @@ export async function PATCH(request: Request) {
       existing.type || existing.category || ""
     ).toLowerCase();
 
-    if (existingType !== "event") {
+    if (existingType !== "event" && existingType !== "events") {
       return NextResponse.json(
         { error: "This record is not an event" },
         { status: 403 }
@@ -182,7 +182,7 @@ export async function DELETE(request: Request) {
       );
     }
 
-    const ref = adminDb.collection("opportunities").doc(id);
+    const ref = adminDb.collection("events").doc(id);
     const snapshot = await ref.get();
 
     if (!snapshot.exists) {
@@ -194,7 +194,7 @@ export async function DELETE(request: Request) {
       existing.type || existing.category || ""
     ).toLowerCase();
 
-    if (existingType !== "event") {
+    if (existingType !== "event" && existingType !== "events") {
       return NextResponse.json(
         { error: "This record is not an event" },
         { status: 403 }
