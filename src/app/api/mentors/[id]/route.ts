@@ -36,6 +36,18 @@ export async function GET(
       ? new Date(trialEndsAt).getTime() > now
       : false;
 
+    const subscriptionStartsAt = toISO(data.mentorSubscriptionStartsAt);
+    const subscriptionEndsAt = toISO(data.mentorSubscriptionEndsAt);
+
+    const subscriptionActive =
+      data.mentorSubscriptionStatus === "active" &&
+      subscriptionStartsAt !== null &&
+      subscriptionEndsAt !== null &&
+      new Date(subscriptionStartsAt).getTime() <= now &&
+      new Date(subscriptionEndsAt).getTime() > now;
+
+    const accessAllowed = trialActive || subscriptionActive;
+
     const mentor = {
       id: doc.id,
       fullName: data.fullName ?? "",
@@ -53,9 +65,16 @@ export async function GET(
       trialRemainingMs: trialEndsAt
         ? Math.max(0, new Date(trialEndsAt).getTime() - now)
         : null,
-      accessAllowed: trialActive,
-      accessReason: trialActive
-        ? "trial"
+      subscriptionStatus: data.mentorSubscriptionStatus ?? "none",
+      subscriptionPlan: data.mentorSubscriptionPlan ?? null,
+      subscriptionStartsAt,
+      subscriptionEndsAt,
+      subscriptionActive,
+      accessAllowed,
+      accessReason: accessAllowed
+        ? subscriptionActive && !trialActive
+          ? "subscription"
+          : "trial"
         : trialEndsAt
           ? "trial_expired"
           : "trial_not_initialized",

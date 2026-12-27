@@ -19,6 +19,11 @@ type Mentor = {
   trialEndsAt: string | null;
   trialActive: boolean;
   trialRemainingMs: number | null;
+  subscriptionStatus: string;
+  subscriptionPlan: string | null;
+  subscriptionStartsAt: string | null;
+  subscriptionEndsAt: string | null;
+  subscriptionActive: boolean;
   accessAllowed: boolean;
   accessReason: string;
 };
@@ -87,9 +92,10 @@ export default function MentorsModule() {
 
   const stats = useMemo(() => ({
     total: mentors.length,
-    active: mentors.filter((m) => m.trialActive).length,
-    expired: mentors.filter((m) => m.trialEndsAt && !m.trialActive).length,
-    uninitialized: mentors.filter((m) => !m.trialEndsAt).length,
+    active: mentors.filter((m) => m.accessAllowed).length,
+    subscriptions: mentors.filter((m) => m.subscriptionActive).length,
+    expired: mentors.filter((m) => !m.accessAllowed && m.trialEndsAt).length,
+    uninitialized: mentors.filter((m) => !m.trialEndsAt && !m.subscriptionActive).length,
   }), [mentors]);
 
   const filtered = useMemo(() => {
@@ -115,8 +121,8 @@ export default function MentorsModule() {
 
   const cards = [
     { label: "Total mentors", value: stats.total, icon: Users },
-    { label: "Active trials", value: stats.active, icon: CheckCircle2 },
-    { label: "Expired trials", value: stats.expired, icon: AlertCircle },
+    { label: "Active access", value: stats.active, icon: CheckCircle2 },
+    { label: "Paid subscriptions", value: stats.subscriptions, icon: GraduationCap },
     { label: "Trial not initialized", value: stats.uninitialized, icon: Clock },
   ];
 
@@ -126,7 +132,7 @@ export default function MentorsModule() {
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">Platform management</p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Mentors</h1>
-          <p className="mt-1 text-sm text-slate-500">Mentor profiles, expertise and trial access.</p>
+          <p className="mt-1 text-sm text-slate-500">Mentor profiles, expertise, subscriptions and access.</p>
         </div>
         <button onClick={loadMentors} disabled={loading} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50 disabled:opacity-50">
           <RefreshCw size={16} className={loading ? "animate-spin" : ""} /> Refresh
@@ -153,7 +159,8 @@ export default function MentorsModule() {
           </div>
           <select value={filter} onChange={(e) => setFilter(e.target.value)} className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500">
             <option value="all">All mentors</option>
-            <option value="active">Active trials</option>
+            <option value="active">Active access</option>
+              <option value="subscription">Paid subscriptions</option>
             <option value="expired">Expired trials</option>
             <option value="uninitialized">Trial not initialized</option>
           </select>
@@ -181,7 +188,7 @@ export default function MentorsModule() {
                     <th className="px-5 py-3 font-semibold">Mentor</th>
                     <th className="px-5 py-3 font-semibold">Expertise</th>
                     <th className="px-5 py-3 font-semibold">Experience</th>
-                    <th className="px-5 py-3 font-semibold">Trial period</th>
+                    <th className="px-5 py-3 font-semibold">Plan / trial</th>
                     <th className="px-5 py-3 font-semibold">Access</th>
                   </tr>
                 </thead>
@@ -198,7 +205,11 @@ export default function MentorsModule() {
                       <td className="px-5 py-4">
                         <p className="text-slate-700">{formatDate(m.trialStartedAt)} – {formatDate(m.trialEndsAt)}</p>
                         <p className={`mt-1 text-xs font-semibold ${m.trialActive ? "text-emerald-700" : "text-slate-500"}`}>
-                          {m.trialActive ? `${Math.ceil((m.trialRemainingMs ?? 0) / 86400000)} days remaining` : m.trialEndsAt ? "Expired" : "Not initialized"}
+                          {m.subscriptionActive
+                            ? `Paid · ${m.subscriptionPlan || "Subscription"}`
+                            : m.trialActive
+                              ? `${Math.ceil((m.trialRemainingMs ?? 0) / 86400000)} days remaining`
+                              : m.trialEndsAt ? "Expired" : "Not initialized"}
                         </p>
                       </td>
                       <td className="px-5 py-4">

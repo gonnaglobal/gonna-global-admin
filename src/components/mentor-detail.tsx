@@ -18,6 +18,11 @@ type Mentor = {
   trialEndsAt: string | null;
   trialActive: boolean;
   trialRemainingMs: number | null;
+  subscriptionStatus: string;
+  subscriptionPlan: string | null;
+  subscriptionStartsAt: string | null;
+  subscriptionEndsAt: string | null;
+  subscriptionActive: boolean;
   accessAllowed: boolean;
   accessReason: string;
 };
@@ -157,10 +162,12 @@ export default function MentorDetail({ id }: { id: string }) {
     : Math.ceil(mentor.trialRemainingMs / (1000 * 60 * 60 * 24));
 
   const accessLabel = mentor.accessAllowed
-    ? "Access active"
+    ? mentor.subscriptionActive && !mentor.trialActive
+      ? "Paid subscription active"
+      : "Access active"
     : mentor.accessReason === "trial_expired"
       ? "Trial expired"
-      : "Trial not initialized";
+      : "No access";
 
   return (
     <div className="space-y-6">
